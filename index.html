@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AURE 激活码生成器（私有）</title>
+<style>body{font-family:-apple-system,"PingFang SC",sans-serif;background:#f2f2f5;margin:0;padding:24px 18px;color:#1c1c1e}.c{max-width:420px;margin:0 auto;background:#fff;border-radius:22px;padding:22px}h2{margin:0 0 4px}p{color:#8a8a90;font-size:13px;line-height:1.6}input,select,textarea{width:100%;box-sizing:border-box;border:1px solid #e3e3e6;border-radius:12px;padding:12px;font:14px ui-monospace,Menlo,monospace;margin-top:10px}textarea{height:110px}button{width:100%;border:0;border-radius:13px;padding:13px;font-size:15px;font-weight:600;background:#1c1c1e;color:#fff;margin-top:10px}</style></head><body><div class="c"><h2>激活码生成器</h2><p>仅限管理员使用，切勿分享本页链接。粘贴客户的机器码，生成只对该设备有效的激活码。</p>
+<input id="m" placeholder="机器码 XXXX-XXXX-XXXX-XXXX" autocapitalize="characters"><select id="d"><option value="0">永久有效</option><option value="30">30 天</option><option value="90">90 天</option><option value="365">365 天</option></select><button id="go">生成激活码</button><textarea id="o" readonly placeholder="激活码显示在这里"></textarea><button id="cp" style="background:#eee;color:#333">复制激活码</button></div>
+<script>var PRIV="MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgxbWKFHX2MdCkowNmwmo7izLReAaoNsa/fB03hLBERL6hRANCAARQO3rLmAstu8gUhZ117QPPwcKYpG3hggxjqWv9tmD/stgVlmsudwLoBGqTzxCd7Oj0PzxHiA30JHbjfu/8CaVL";
+function b2u(b){var r=atob(b),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function u2b(u){var s='';u.forEach(function(x){s+=String.fromCharCode(x)});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+document.getElementById('go').onclick=async function(){var id=document.getElementById('m').value.trim().toUpperCase();if(!/^[0-9A-F]{4}(-[0-9A-F]{4}){3}$/.test(id)){document.getElementById('o').value='机器码格式不正确';return}
+var n=+document.getElementById('d').value,exp='0';if(n){var t=new Date();t.setDate(t.getDate()+n);exp=String(t.getFullYear()*1e4+(t.getMonth()+1)*100+t.getDate())}
+var k=await crypto.subtle.importKey('pkcs8',b2u(PRIV),{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+var sig=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k,new TextEncoder().encode(id+'|'+exp)));
+document.getElementById('o').value=exp+'.'+u2b(sig)};
+document.getElementById('cp').onclick=function(){var o=document.getElementById('o');o.select();try{navigator.clipboard.writeText(o.value)}catch(e){document.execCommand('copy')}};
+</script></body></html>
